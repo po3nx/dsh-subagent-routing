@@ -104,9 +104,12 @@ restart without a publish step. Installing a registry spec later replaces the li
 ## Use it
 
 1. Start a session and pick **Routed** in the agent-preset selector (the preset is listed after
-   the bundle is active; `standard` stays the default).
+   the bundle is active; `standard` stays the default). To make it stick, set it as the default
+   preset in Settings — the selection is stored per profile, not automatically by installing
+   the bundle.
 2. The lead agent now sees `subagent_deep`, `subagent_light`, and `decide` next to the normal
-   tools. Nothing is pinned when you keep using `standard`.
+   tools. Nothing is pinned when you keep using `standard`, and existing sessions keep the
+   preset they started with.
 
 ## Choosing your routes
 
@@ -181,6 +184,51 @@ The script rewrites `cordis.patch.yml` from
 `node_modules/@deepseek-ai/dsh-web-app/presets/standard.patch.yml`, re-applies the routing
 persona and the two pinned delegation tools, and fails loudly if the shipped preset changed
 shape.
+
+## Troubleshooting
+
+The bundle is installed but nothing changed? That is by design — the pinned routes
+(`subagent_deep`, `subagent_light`) live in the **Routed** agent preset, and `standard` stays the
+default. Check these in order.
+
+1. **Is the bundle composed?** After installing, restart the app, then:
+
+   ```bash
+   dsh --profile web --dump-config | grep -E "preset-routed|tool-decide|agent-preset-registry" -A3
+   ```
+
+   `preset-routed` and `tool-decide` must be there, and `agent-preset-registry`'s `default`
+   decides what a new session starts with.
+
+2. **Is the session on Routed?** Selecting the preset is per session. Pick **Routed** in the
+   agent-preset selector, or make it the default in Settings so new sessions start there.
+   A session on `standard` has only the generic `subagent` tool, so no route is pinned and
+   usage stays on the parent model.
+
+3. **Are the routes what you expect?** The server log prints one line per boot:
+
+   ```
+   [dsh-subagent-routing] light=opencode-go/gpt-6-luna(low) deep=opencode-go/deepseek-v4.1-flash(high) decide=opencode-go/jev-1.14 > typesafe/jev-latest source=defaults
+   ```
+
+   `source=defaults` means no `subagent-routes.json` was found — that file is optional, not
+   required.
+
+4. **Is the route actually used?** Every delegation records its route in the child session:
+
+   ```bash
+   zstd -dc ~/.dsh/sessions/*/<session-id>/session.v4.jsonl.zstd | head -2
+   ```
+
+   Look for `"agentPreset":"routed"` and `"agentProvider"/"agentModel"` in the
+   `subagent/descriptor` event (`gpt-6-luna` for light, `deepseek-v4.1-flash` for deep).
+
+5. **Provider missing?** If the profile does not configure the provider a route names, the
+   delegation fails loudly instead of silently falling back; add the provider or change the
+   route in `subagent-routes.json`.
+
+Note that `gpt-6-luna` is on the same `opencode-go` account as the parent model; usage only
+moves once a light or deep delegation actually runs, not merely from installing the bundle.
 
 ## Limitations
 
