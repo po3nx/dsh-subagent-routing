@@ -11,6 +11,9 @@ It adds two things to a profile:
 - **A `decide` tool** — a typed choice among 2–8 explicit options, answered by the Jev
   (TypeSafe System One) decision model, with confidence and per-option probabilities instead of
   prose.
+- **A `route_task` tool** — delegates a task and lets Jev pick the route: Jev chooses `light` or
+  `deep`, then the tool starts that pinned subagent itself, so the choice and the spawn cannot
+  drift apart.
 
 ![A lead agent delegating hard work to a deep subagent, light work to a light subagent, and typed choices to the Jev decide tool](docs/preview.svg)
 
@@ -21,10 +24,25 @@ It adds two things to a profile:
 | `subagent_deep` | `opencode-go` / `deepseek-v4.1-flash`, reasoning `high` | reasoning, code logic, refactoring, architecture, hard coding |
 | `subagent_light` | `opencode-go` / `gpt-6-luna`, reasoning `low` | plain chat, one tool call, web search, folder mapping, summarizing, git inspection, data formatting |
 | `subagent` / `subagent_fork` | inherited (unchanged) | work that needs explicit provider/model overrides or the parent's context |
+| `route_task` | Jev picks `light` or `deep`, then spawns it | a task that should be delegated when the right route is unclear |
 | `decide` | Jev via `opencode-go` or `typesafe` | a calibrated pick among explicit options: approach, library, file, include-vs-exclude, risk verdict |
 
 `decide` never writes prose. The result carries `choice`, `confidence`, `uncertain` (below the
 `minConfidence` gate, `0.6` by default), `provider`, `model`, and sorted `candidates`.
+
+## Who decides what
+
+`route_task` separates two decisions that are easy to conflate:
+
+- The **lead model** (whatever provider/model the session uses) decides *that* a task should be
+  delegated, and writes the task prompt.
+- **Jev** decides *which* subagent route runs it.
+- The **pinned subagent** does the work and reports back to the lead.
+
+Jev is a one-shot typed-choice classifier, not a chat model: it never becomes the lead model and
+never sees the conversation. A low-confidence answer is upgraded to `deep` rather than downgraded
+to `light`, and when no Jev route is reachable `route_task` fails loudly so the lead can fall back
+to `subagent_light` / `subagent_deep` explicitly.
 
 ## Requirements
 
@@ -107,9 +125,9 @@ restart without a publish step. Installing a registry spec later replaces the li
    the bundle is active; `standard` stays the default). To make it stick, set it as the default
    preset in Settings — the selection is stored per profile, not automatically by installing
    the bundle.
-2. The lead agent now sees `subagent_deep`, `subagent_light`, and `decide` next to the normal
-   tools. Nothing is pinned when you keep using `standard`, and existing sessions keep the
-   preset they started with.
+2. The lead agent now sees `subagent_deep`, `subagent_light`, `route_task`, and `decide` next to
+   the normal tools. Nothing is pinned when you keep using `standard`, and existing sessions keep
+   the preset they started with.
 
 ## Choosing your routes
 
@@ -139,9 +157,9 @@ model and keeps the shipped provider and effort.
 
 | Key | Meaning |
 | --- | --- |
-| `deep` | route pinned to `subagent_deep` (`provider`, `model`, `reasoningEffort`) |
-| `light` | route pinned to `subagent_light`; same three fields |
-| `decide.providers` | ordered Jev routes for the `decide` tool: `id`, `baseUrl`, `model`, `apiKeyEnv`, optional `timeoutMs`. The first route whose key resolves is used |
+| `deep` | route pinned to `subagent_deep`, and one of the two options `route_task` may choose (`provider`, `model`, `reasoningEffort`) |
+| `light` | route pinned to `subagent_light`, and the other `route_task` option; same three fields |
+| `decide.providers` | ordered Jev routes for the `decide` and `route_task` tools: `id`, `baseUrl`, `model`, `apiKeyEnv`, optional `timeoutMs`. The first route whose key resolves is used |
 
 Restart `dsh web` after editing; sessions that already exist keep the routes they started
 with. A malformed file is ignored with one warning on stderr and the shipped defaults stay, so a
@@ -160,9 +178,11 @@ editing `cordis.patch.yml` in a fork.
 
 ```
 lib/index.js        the `decide` tool (validation, output schema)
+lib/route-task.js   the `route_task` tool: Jev picks light/deep, then it spawns that route
 lib/jev.js          minimal TypeSafe System One client (fetch + timeouts)
 lib/routes.cjs      merges subagent-routes.json over the shipped defaults
 test/routes.test.mjs  node:test coverage for the route file
+test/route-task.test.mjs  node:test coverage for the route choice and bundle wiring
 cordis.patch.yml    the bundle patch: `decide` insert + `routed` preset
 tools/gen-patch.mjs regenerates the preset half from the installed standard preset
 locale/en.json      plugin card title and description
@@ -194,11 +214,11 @@ default. Check these in order.
 1. **Is the bundle composed?** After installing, restart the app, then:
 
    ```bash
-   dsh --profile web --dump-config | grep -E "preset-routed|tool-decide|agent-preset-registry" -A3
+   dsh --profile web --dump-config | grep -E "preset-routed|tool-decide|tool-route-task|agent-preset-registry" -A3
    ```
 
-   `preset-routed` and `tool-decide` must be there, and `agent-preset-registry`'s `default`
-   decides what a new session starts with.
+   `preset-routed`, `tool-decide`, and `tool-route-task` must be there, and
+   `agent-preset-registry`'s `default` decides what a new session starts with.
 
 2. **Is the session on Routed?** Selecting the preset is per session. Pick **Routed** in the
    agent-preset selector, or make it the default in Settings so new sessions start there.
