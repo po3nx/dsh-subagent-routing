@@ -66,7 +66,8 @@ The manager adds the dependency, registers the bundle, and activates it.
 dsh plugin --profile web add github:po3nx/dsh-subagent-routing
 ```
 
-That only adds the dependency. Register the bundle in `~/.dsh/profiles/web/package.json`:
+The command installs the package and registers it in the profile's
+`dsh.profile.bundles`; this is the same dependency the plugin manager writes:
 
 ```json
 {
@@ -75,21 +76,17 @@ That only adds the dependency. Register the bundle in `~/.dsh/profiles/web/packa
   },
   "dsh": {
     "profile": {
-      "bundles": [
-        "@deepseek-ai/dsh-base",
-        "@deepseek-ai/dsh-web-app",
-        "dsh-subagent-routing"
-      ]
+      "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "dsh-subagent-routing"]
     }
   }
 }
 ```
 
-Then apply and restart:
+Restart the app so the profile is composed again, and check it without starting
+the GUI:
 
 ```bash
-dsh plugin --profile web install
-dsh web
+dsh --profile web --dump-config | grep -A1 'tool-decide'
 ```
 
 Pin a tag or commit for a reproducible install: `github:po3nx/dsh-subagent-routing#v1.0.0`.
@@ -97,11 +94,12 @@ Pin a tag or commit for a reproducible install: `github:po3nx/dsh-subagent-routi
 ### From a local checkout (development)
 
 ```bash
-dsh plugin --profile web add link:/absolute/path/to/dsh-routing
+dsh plugin --profile web add link:/absolute/path/to/dsh-subagent-routing
 ```
 
-and add `"dsh-subagent-routing"` to `dsh.profile.bundles` the same way. A `link:` dependency
-runs the working copy directly, so the plugin reloads on restart without a publish step.
+A `link:` dependency runs the working copy directly and is registered in
+`dsh.profile.bundles` the same way, so a change to the checkout takes effect on the next
+restart without a publish step. Installing a registry spec later replaces the link.
 
 ## Use it
 
