@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="A lead agent delegating to a deep subagent, a light subagent, and a typed-choice tool">
+  <defs>
+    <marker id="arrow-deep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#6366f1"/>
+    </marker>
+    <marker id="arrow-light" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#0ea5e9"/>
+    </marker>
+    <marker id="arrow-decide" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#f59e0b"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="638" height="298" rx="18" fill="none" stroke="#8b98ad" stroke-opacity="0.35" stroke-width="1.5"/>
+
+  <path d="M 140 150 C 250 150, 270 66, 388 66" fill="none" stroke="#6366f1" stroke-width="2.5" marker-end="url(#arrow-deep)"/>
+  <path d="M 140 150 H 388" fill="none" stroke="#0ea5e9" stroke-width="2.5" marker-end="url(#arrow-light)"/>
+  <path d="M 140 150 C 250 150, 270 234, 388 234" fill="none" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrow-decide)"/>
+
+  <rect x="36" y="112" width="104" height="76" rx="16" fill="none" stroke="#8b98ad" stroke-width="2"/>
+  <circle cx="74" cy="150" r="5" fill="#8b98ad"/>
+  <circle cx="88" cy="150" r="5" fill="#8b98ad"/>
+  <circle cx="102" cy="150" r="5" fill="#8b98ad"/>
+
+  <rect x="392" y="34" width="212" height="64" rx="14" fill="none" stroke="#6366f1" stroke-width="2"/>
+  <path d="M 424 48 L 410 68 L 422 68 L 416 82 L 434 60 L 422 60 Z" fill="#6366f1"/>
+  <rect x="452" y="54" width="128" height="7" rx="3.5" fill="#8b98ad" fill-opacity="0.55"/>
+  <rect x="452" y="70" width="84" height="7" rx="3.5" fill="#8b98ad" fill-opacity="0.35"/>
+
+  <rect x="392" y="118" width="212" height="64" rx="14" fill="none" stroke="#0ea5e9" stroke-width="2"/>
+  <circle cx="422" cy="150" r="11" fill="#0ea5e9"/>
+  <path d="M 422 131 V 138 M 422 162 V 169 M 403 150 H 410 M 434 150 H 441" stroke="#0ea5e9" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="452" y="138" width="128" height="7" rx="3.5" fill="#8b98ad" fill-opacity="0.55"/>
+  <rect x="452" y="154" width="70" height="7" rx="3.5" fill="#8b98ad" fill-opacity="0.35"/>
+
+  <rect x="392" y="202" width="212" height="64" rx="14" fill="none" stroke="#f59e0b" stroke-width="2"/>
+  <path d="M 422 220 L 436 234 L 422 248 L 408 234 Z" fill="#f59e0b"/>
+  <rect x="452" y="222" width="128" height="7" rx="3.5" fill="#8b98ad" fill-opacity="0.55"/>
+  <rect x="452" y="238" width="96" height="7" rx="3.5" fill="#8b98ad" fill-opacity="0.35"/>
+</svg>

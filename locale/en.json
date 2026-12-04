@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Subagent model routing",
+    "description": "Pinned subagent routes (deepseek for hard work, gpt-6-luna for light work) plus a Jev decision tool for typed choices.",
+    "detail": "docs/DETAIL.md"
+  }
+}
