@@ -1,6 +1,6 @@
 {
   "name": "dsh-subagent-routing",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Pinned but configurable subagent model routing (a deep route for hard work, a light route for cheap work) plus a Jev decision tool for typed choices, for DeepSeek Harness.",
   "type": "module",
   "main": "./lib/index.js",
@@ -37,5 +37,9 @@
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "version:check": "node tools/check-version.mjs"
   }
 }
