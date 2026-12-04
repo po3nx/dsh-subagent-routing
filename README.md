@@ -110,30 +110,56 @@ restart without a publish step. Installing a registry spec later replaces the li
 
 ## Choosing your routes
 
-The routes live in `cordis.patch.yml`, under `preset-routed` →
+The routes are configuration, not code. At activation the bundle reads a JSON file, merges it
+over the shipped defaults, and hands the result to the delegation tools and to `decide`:
 
-```yaml
-- id: tool-subagent-light
-  name: '@deepseek-ai/dsh-tool-subagent'
-  config:
-    provider: spawn
-    toolName: subagent_light
-    agentOptions:
-      provider: opencode-go      # change to a provider your profile configures
-      model: gpt-6-luna
-      reasoningEffort: low
+1. `<profile>/subagent-routes.json` — e.g. `~/.dsh/profiles/web/subagent-routes.json`
+   (one profile)
+2. `$DSH_HOME/subagent-routes.json` — every profile on the machine
+
+Copy [`subagent-routes.example.json`](subagent-routes.example.json) to the first path and edit
+it. Every field is optional: a file with only `{"deep": {"model": "gpt-6-luna"}}` changes that
+model and keeps the shipped provider and effort.
+
+```json
+{
+  "deep":  { "provider": "opencode-go", "model": "deepseek-v4.1-flash", "reasoningEffort": "high" },
+  "light": { "provider": "opencode-go", "model": "gpt-6-luna", "reasoningEffort": "low" },
+  "decide": {
+    "providers": [
+      { "id": "opencode-go", "baseUrl": "https://.../systemone", "model": "jev-1.14",
+        "apiKeyEnv": "OPENCODE_GO_API_KEY", "timeoutMs": 8000 }
+    ]
+  }
+}
 ```
 
-Change `provider`, `model`, and `reasoningEffort` to whatever your profile offers. For a
-registry install, edit the copy under
-`~/.dsh/profiles/web/node_modules/dsh-subagent-routing/cordis.patch.yml` and restart — or fork
-this repository, change it there, and install your fork.
+| Key | Meaning |
+| --- | --- |
+| `deep` | route pinned to `subagent_deep` (`provider`, `model`, `reasoningEffort`) |
+| `light` | route pinned to `subagent_light`; same three fields |
+| `decide.providers` | ordered Jev routes for the `decide` tool: `id`, `baseUrl`, `model`, `apiKeyEnv`, optional `timeoutMs`. The first route whose key resolves is used |
+
+Restart `dsh web` after editing; sessions that already exist keep the routes they started
+with. A malformed file is ignored with one warning on stderr and the shipped defaults stay, so a
+typo never blocks a session.
+
+To inspect what the bundle would load:
+
+```bash
+node -e "console.log(require('/path/to/dsh-subagent-routing/lib/routes.cjs').loadRoutes('file://' + require('node:os').homedir() + '/.dsh/profiles/web/'))"
+```
+
+Changing the *shape* of the preset — the persona, the tool names, adding routes — still means
+editing `cordis.patch.yml` in a fork.
 
 ## How it is built
 
 ```
-lib/index.js        the `decide` tool (Jev route selection, validation, output schema)
+lib/index.js        the `decide` tool (validation, output schema)
 lib/jev.js          minimal TypeSafe System One client (fetch + timeouts)
+lib/routes.cjs      merges subagent-routes.json over the shipped defaults
+test/routes.test.mjs  node:test coverage for the route file
 cordis.patch.yml    the bundle patch: `decide` insert + `routed` preset
 tools/gen-patch.mjs regenerates the preset half from the installed standard preset
 locale/en.json      plugin card title and description

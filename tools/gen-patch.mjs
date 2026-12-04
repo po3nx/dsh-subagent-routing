@@ -40,19 +40,15 @@ const DELEGATION_NEW = `${DELEGATION_OLD}
                 config:
                   provider: spawn
                   toolName: subagent_light
-                  agentOptions:
-                    provider: opencode-go
-                    model: gpt-6-luna
-                    reasoningEffort: low
+                  # Provider/model/effort come from <profile>/subagent-routes.json.
+                  agentOptions: !!js process.getBuiltinModule('node:module').createRequire(baseUrl)('dsh-subagent-routing/routes').agentOptions('light', baseUrl)
               - id: tool-subagent-deep
                 name: '@deepseek-ai/dsh-tool-subagent'
                 config:
                   provider: spawn
                   toolName: subagent_deep
-                  agentOptions:
-                    provider: opencode-go
-                    model: deepseek-v4.1-flash
-                    reasoningEffort: high`
+                  # Provider/model/effort come from <profile>/subagent-routes.json.
+                  agentOptions: !!js process.getBuiltinModule('node:module').createRequire(baseUrl)('dsh-subagent-routing/routes').agentOptions('deep', baseUrl)`
 
 let preset = body
   .replace('- id: preset-standard', '- id: preset-routed')
@@ -81,12 +77,17 @@ const header = `# dsh-subagent-routing bundle patch.
 #
 # Generated from the installed standard preset; re-run tools/gen-patch.mjs after
 # a DSH upgrade that changes presets/standard.patch.yml.
+#
+# Routes are not hardcoded here: lib/routes.cjs merges the shipped defaults with
+# <profile>/subagent-routes.json (or $DSH_HOME/subagent-routes.json).
 
 - insert:
     - id: tool-decide
       name: 'dsh-subagent-routing'
       config:
         minConfidence: 0.6
+        # Jev routes, overridable from <profile>/subagent-routes.json.
+        providers: !!js process.getBuiltinModule('node:module').createRequire(baseUrl)('dsh-subagent-routing/routes').decideProviders(baseUrl)
 
 `
 

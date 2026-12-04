@@ -1,0 +1,30 @@
+{
+  "deep": {
+    "provider": "opencode-go",
+    "model": "deepseek-v4.1-flash",
+    "reasoningEffort": "high"
+  },
+  "light": {
+    "provider": "opencode-go",
+    "model": "gpt-6-luna",
+    "reasoningEffort": "low"
+  },
+  "decide": {
+    "providers": [
+      {
+        "id": "opencode-go",
+        "baseUrl": "https://opencode.ai/inference/go/systemone/v1/systemone",
+        "model": "jev-1.14",
+        "apiKeyEnv": "OPENCODE_GO_API_KEY",
+        "timeoutMs": 8000
+      },
+      {
+        "id": "typesafe",
+        "baseUrl": "https://api.typesafe.ai/v1/systemone",
+        "model": "jev-latest",
+        "apiKeyEnv": "TYPESAFE_API_KEY",
+        "timeoutMs": 8000
+      }
+    ]
+  }
+}

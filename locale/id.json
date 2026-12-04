@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Routing model subagent",
-    "description": "Rute subagent yang dipaku (deepseek untuk kerja berat, gpt-6-luna untuk kerja ringan) plus tool keputusan Jev untuk pilihan bertipe.",
+    "description": "Rute subagent yang dipaku tapi bisa dikonfigurasi (deepseek untuk kerja berat, gpt-6-luna untuk kerja ringan) plus tool keputusan Jev. Ganti rute di <profile>/subagent-routes.json.",
     "detail": "docs/DETAIL.md"
   }
 }
