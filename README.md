@@ -6,7 +6,7 @@ It adds two things to a profile:
 
 - **A `Routed` agent preset** — the shipped `standard` preset with delegation turned into a
   routing policy: `subagent_deep` always runs on the hard-work route, `subagent_light` always
-  runs on the cheap route, and a persona tells the lead agent which one to pick. The default
+  runs on the cheap route, and a persona makes `route_task` mandatory before multi-step work. The default
   `standard` preset is left untouched, so nothing changes until you select **Routed**.
 - **A `decide` tool** — a typed choice among 2–8 explicit options, answered by the Jev
   (TypeSafe System One) decision model, with confidence and per-option probabilities instead of
@@ -27,7 +27,7 @@ It adds two things to a profile:
 | `subagent_deep` | `opencode-go` / `deepseek-v4.1-flash`, reasoning `high` | reasoning, code logic, refactoring, architecture, hard coding |
 | `subagent_light` | `opencode-go` / `gpt-6-luna`, reasoning `low` | mechanical but token-heavy work: many files, bulk edits, long output, test runs |
 | `subagent` / `subagent_fork` | inherited (unchanged) | work that needs explicit provider/model overrides or the parent's context |
-| `route_task` | Jev picks `inline`, `light`, or `deep`, and spawns the latter two | you are unsure whether delegating is worth it |
+| `route_task` | Jev picks `inline`, `light`, or `deep`, and spawns the latter two | **before** multi-step work: reading more than one file, several commands, changes in more than one place |
 | `decide` | Jev via `opencode-go` or `typesafe` | a calibrated pick among explicit options: approach, library, file, include-vs-exclude, risk verdict |
 
 `decide` never writes prose. The result carries `choice`, `confidence`, `uncertain` (below the
@@ -38,7 +38,9 @@ It adds two things to a profile:
 `route_task` separates two decisions that are easy to conflate:
 
 - The **lead model** (whatever provider/model the session uses) keeps the plan and writes the
-  task prompt; it is the strongest model in the pair, so `inline` never loses capability.
+  task prompt; it is the strongest model in the pair, so `inline` never loses capability. The
+  persona obliges it to call `route_task` before reading more than one file, running more than
+  one command, or changing more than one place.
 - **Jev** decides *whether* delegating pays off and, if it does, *which* route runs the task.
 - The **pinned subagent** does the work and reports back to the lead.
 

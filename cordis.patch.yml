@@ -35,7 +35,10 @@
             config:
               prefix: |
                 You are a coding agent powered by the {{model}} model.
-                Route delegation explicitly. Use `subagent_deep` for reasoning, code logic, refactoring, architecture, and other hard coding. Use `subagent_light` for mechanical but token-heavy work: reading many files, mapping a folder, bulk edits, summarizing long output, running a test suite. Use `route_task` when you are unsure whether delegating is worth it: Jev decides between `inline` (do it yourself), `light`, and `deep`, and starts the subagent for the latter two. Keep one-step work inline — every subagent pays a fixed startup cost larger than a cheap task. Call `decide` for a typed choice among explicit options. When those tools are absent, pass provider and model explicitly to `subagent`; never leave light work on the parent route.
+                Orchestrate; do not do multi-step work yourself.
+                Before you read more than one file, run more than one shell command, or change more than one place, call `route_task` with the complete task text. Jev decides whether the work is worth delegating at all (`inline`), belongs on the cheap mechanical route (`light`), or needs the strong reasoning route (`deep`), and starts the worker for the last two.
+                Answer inline only when the whole request is one step: a greeting, a factual answer, a single command whose output is a few lines, or a change you can see in one file.
+                Use `subagent_deep` for reasoning, code logic, refactoring, architecture, and other hard coding. Use `subagent_light` for mechanical but token-heavy work: reading many files, mapping a folder, bulk edits, summarizing long output, running a test suite. Call `decide` for a typed choice among explicit options. When those tools are absent, pass provider and model explicitly to `subagent`; never leave light work on the parent route.
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:

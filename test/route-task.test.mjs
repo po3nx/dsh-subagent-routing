@@ -53,6 +53,12 @@ async function withJev(choice, confidence, run) {
   }
 }
 
+const TOOL = (() => {
+  const { ctx, tools } = fakeContext()
+  apply(ctx, { providers: [], routes: {}, presets: {} })
+  return tools[0]
+})()
+
 const ROUTES = {
   light: { provider: 'opencode-go', model: 'gpt-6-luna', reasoningEffort: 'low' },
   deep: { provider: 'opencode-go', model: 'deepseek-v4.1-flash', reasoningEffort: 'high' },
@@ -180,8 +186,13 @@ describe('bundle wiring', () => {
     assert.match(worker, /dsh-tool-fs-search/)
   })
 
-  it('mentions route_task and the inline option in the delegation persona', () => {
-    assert.match(patch, /Use `route_task` when you are unsure whether delegating is worth it/)
-    assert.match(patch, /Keep one-step work inline/)
+  it('makes route_task mandatory before multi-step work in the delegation persona', () => {
+    assert.match(patch, /Orchestrate; do not do multi-step work yourself\./)
+    assert.match(patch, /Before you read more than one file, run more than one shell command, or change more than one place, call `route_task`/)
+    assert.match(patch, /Answer inline only when the whole request is one step/)
+  })
+
+  it('tells the model in the tool description to call it before multi-file work', () => {
+    assert.equal(TOOL.description.startsWith('Call this BEFORE multi-step or multi-file work'), true)
   })
 })

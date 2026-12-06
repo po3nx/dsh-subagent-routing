@@ -1,6 +1,6 @@
 {
   "name": "dsh-subagent-routing",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Pinned but configurable subagent model routing (deep and light), a Jev-decided route_task gate (inline/light/deep), a lean worker preset, and a Jev decision tool for typed choices, for DeepSeek Harness.",
   "type": "module",
   "main": "./lib/index.js",
