@@ -11,9 +11,12 @@ It adds two things to a profile:
 - **A `decide` tool** — a typed choice among 2–8 explicit options, answered by the Jev
   (TypeSafe System One) decision model, with confidence and per-option probabilities instead of
   prose.
-- **A `route_task` tool** — delegates a task and lets Jev pick the route: Jev chooses `light` or
-  `deep`, then the tool starts that pinned subagent itself, so the choice and the spawn cannot
-  drift apart.
+- **A `route_task` tool** — lets Jev decide *whether* delegating is worth it: `inline` (do it in
+  the lead), `light` (mechanical but token-heavy), or `deep` (reasoning-heavy). For the last two
+  the tool starts that pinned subagent itself, so the choice and the spawn cannot drift apart.
+- **A lean `Worker (light)` preset** — light delegations run on a preset with file, shell, web,
+  todo, and skill tools only. Every subagent pays for its tool schemas at startup; dropping the
+  ~30 tools a mechanical worker never uses makes each light delegation much cheaper to start.
 
 ![A lead agent delegating hard work to a deep subagent, light work to a light subagent, and typed choices to the Jev decide tool](docs/preview.svg)
 
@@ -22,9 +25,9 @@ It adds two things to a profile:
 | Tool | Route | Use it for |
 | --- | --- | --- |
 | `subagent_deep` | `opencode-go` / `deepseek-v4.1-flash`, reasoning `high` | reasoning, code logic, refactoring, architecture, hard coding |
-| `subagent_light` | `opencode-go` / `gpt-6-luna`, reasoning `low` | plain chat, one tool call, web search, folder mapping, summarizing, git inspection, data formatting |
+| `subagent_light` | `opencode-go` / `gpt-6-luna`, reasoning `low` | mechanical but token-heavy work: many files, bulk edits, long output, test runs |
 | `subagent` / `subagent_fork` | inherited (unchanged) | work that needs explicit provider/model overrides or the parent's context |
-| `route_task` | Jev picks `light` or `deep`, then spawns it | a task that should be delegated when the right route is unclear |
+| `route_task` | Jev picks `inline`, `light`, or `deep`, and spawns the latter two | you are unsure whether delegating is worth it |
 | `decide` | Jev via `opencode-go` or `typesafe` | a calibrated pick among explicit options: approach, library, file, include-vs-exclude, risk verdict |
 
 `decide` never writes prose. The result carries `choice`, `confidence`, `uncertain` (below the
@@ -34,15 +37,22 @@ It adds two things to a profile:
 
 `route_task` separates two decisions that are easy to conflate:
 
-- The **lead model** (whatever provider/model the session uses) decides *that* a task should be
-  delegated, and writes the task prompt.
-- **Jev** decides *which* subagent route runs it.
+- The **lead model** (whatever provider/model the session uses) keeps the plan and writes the
+  task prompt; it is the strongest model in the pair, so `inline` never loses capability.
+- **Jev** decides *whether* delegating pays off and, if it does, *which* route runs the task.
 - The **pinned subagent** does the work and reports back to the lead.
 
+Every subagent starts cold: no parent context and a full tool schema of its own, which costs
+roughly 10k input tokens even for a three-token task. That is why the gate treats `inline` as the
+default for one-step work and why light workers run the lean preset. Delegation pays off for
+mechanical work that would otherwise pull tens of thousands of tokens into the lead transcript,
+and for genuinely hard reasoning — not for small tasks.
+
 Jev is a one-shot typed-choice classifier, not a chat model: it never becomes the lead model and
-never sees the conversation. A low-confidence answer is upgraded to `deep` rather than downgraded
-to `light`, and when no Jev route is reachable `route_task` fails loudly so the lead can fall back
-to `subagent_light` / `subagent_deep` explicitly.
+never sees the conversation. A low-confidence answer falls back to `inline` rather than
+being pushed to `light` or `deep`: the lead is the strong model, and a wrong delegation pays
+child startup twice. When no Jev route is reachable, `route_task` fails loudly so the lead can
+fall back to `subagent_light` / `subagent_deep` explicitly.
 
 ## Requirements
 
@@ -127,7 +137,8 @@ restart without a publish step. Installing a registry spec later replaces the li
    the bundle.
 2. The lead agent now sees `subagent_deep`, `subagent_light`, `route_task`, and `decide` next to
    the normal tools. Nothing is pinned when you keep using `standard`, and existing sessions keep
-   the preset they started with.
+   the preset they started with. Light delegations run the `Worker (light)` preset; you can also
+   select it directly for a cheap session with no delegation of its own.
 
 ## Choosing your routes
 
@@ -183,7 +194,7 @@ lib/jev.js          minimal TypeSafe System One client (fetch + timeouts)
 lib/routes.cjs      merges subagent-routes.json over the shipped defaults
 test/routes.test.mjs  node:test coverage for the route file
 test/route-task.test.mjs  node:test coverage for the route choice and bundle wiring
-cordis.patch.yml    the bundle patch: `decide` insert + `routed` preset
+cordis.patch.yml    the bundle patch: `decide` insert, `routed` preset, lean `worker-light` preset
 tools/gen-patch.mjs regenerates the preset half from the installed standard preset
 locale/en.json      plugin card title and description
 locale/id.json      Indonesian card text
@@ -214,10 +225,10 @@ default. Check these in order.
 1. **Is the bundle composed?** After installing, restart the app, then:
 
    ```bash
-   dsh --profile web --dump-config | grep -E "preset-routed|tool-decide|tool-route-task|agent-preset-registry" -A3
+   dsh --profile web --dump-config | grep -E "preset-routed|preset-worker-light|tool-decide|tool-route-task|agent-preset-registry" -A3
    ```
 
-   `preset-routed`, `tool-decide`, and `tool-route-task` must be there, and
+   `preset-routed`, `preset-worker-light`, `tool-decide`, and `tool-route-task` must be there, and
    `agent-preset-registry`'s `default` decides what a new session starts with.
 
 2. **Is the session on Routed?** Selecting the preset is per session. Pick **Routed** in the
