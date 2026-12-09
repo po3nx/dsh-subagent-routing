@@ -1,6 +1,6 @@
 {
-  "name": "dsh-subagent-routing",
-  "version": "1.4.1",
+  "name": "dsh-routed-subagents",
+  "version": "1.4.2",
   "description": "Pinned but configurable subagent model routing (deep and light), a Jev-decided route_task gate (inline/light/deep), a lean worker preset, and a Jev decision tool for typed choices, for DeepSeek Harness.",
   "type": "module",
   "main": "./lib/index.js",
@@ -33,7 +33,16 @@
     "type": "git",
     "url": "git+https://github.com/po3nx/dsh-subagent-routing.git"
   },
-  "private": true,
+  "homepage": "https://github.com/po3nx/dsh-subagent-routing#readme",
+  "bugs": {
+    "url": "https://github.com/po3nx/dsh-subagent-routing/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.3.0"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"

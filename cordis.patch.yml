@@ -1,4 +1,4 @@
-# dsh-subagent-routing bundle patch.
+# dsh-routed-subagents bundle patch.
 #
 # 1. Inserts the Host `decide` tool (Jev / TypeSafe System One).
 # 2. Inserts the `routed` agent preset: an exact copy of the shipped standard
@@ -15,11 +15,11 @@
 
 - insert:
     - id: tool-decide
-      name: 'dsh-subagent-routing'
+      name: 'dsh-routed-subagents'
       config:
         minConfidence: 0.6
         # Jev routes, overridable from <profile>/subagent-routes.json.
-        providers: !!js process.getBuiltinModule('node:module').createRequire(baseUrl)('dsh-subagent-routing/routes').decideProviders(baseUrl)
+        providers: !!js process.getBuiltinModule('node:module').createRequire(baseUrl)('dsh-routed-subagents/routes').decideProviders(baseUrl)
 
 - insert:
     - id: preset-routed
@@ -136,23 +136,23 @@
                   provider: spawn
                   toolName: subagent_light
                   # Provider/model/effort come from <profile>/subagent-routes.json.
-                  agentOptions: !!js process.getBuiltinModule('node:module').createRequire(baseUrl)('dsh-subagent-routing/routes').agentOptions('light', baseUrl)
+                  agentOptions: !!js process.getBuiltinModule('node:module').createRequire(baseUrl)('dsh-routed-subagents/routes').agentOptions('light', baseUrl)
               - id: tool-subagent-deep
                 name: '@deepseek-ai/dsh-tool-subagent'
                 config:
                   provider: spawn
                   toolName: subagent_deep
                   # Provider/model/effort come from <profile>/subagent-routes.json.
-                  agentOptions: !!js process.getBuiltinModule('node:module').createRequire(baseUrl)('dsh-subagent-routing/routes').agentOptions('deep', baseUrl)
+                  agentOptions: !!js process.getBuiltinModule('node:module').createRequire(baseUrl)('dsh-routed-subagents/routes').agentOptions('deep', baseUrl)
               - id: tool-route-task
-                name: 'dsh-subagent-routing/route-task'
+                name: 'dsh-routed-subagents/route-task'
                 config:
                   minConfidence: 0.6
                   # Jev picks light or deep, then the tool starts that pinned route.
                   routes:
-                    light: !!js process.getBuiltinModule('node:module').createRequire(baseUrl)('dsh-subagent-routing/routes').agentOptions('light', baseUrl)
-                    deep: !!js process.getBuiltinModule('node:module').createRequire(baseUrl)('dsh-subagent-routing/routes').agentOptions('deep', baseUrl)
-                  providers: !!js process.getBuiltinModule('node:module').createRequire(baseUrl)('dsh-subagent-routing/routes').decideProviders(baseUrl)
+                    light: !!js process.getBuiltinModule('node:module').createRequire(baseUrl)('dsh-routed-subagents/routes').agentOptions('light', baseUrl)
+                    deep: !!js process.getBuiltinModule('node:module').createRequire(baseUrl)('dsh-routed-subagents/routes').agentOptions('deep', baseUrl)
+                  providers: !!js process.getBuiltinModule('node:module').createRequire(baseUrl)('dsh-routed-subagents/routes').decideProviders(baseUrl)
                   # Light workers run the lean preset: a delegation must not pay
                   # for tool schemas the mechanical work never uses.
                   presets:

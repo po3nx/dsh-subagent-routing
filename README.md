@@ -1,4 +1,4 @@
-# dsh-subagent-routing
+# dsh-routed-subagents
 
 A DeepSeek Harness (DSH) bundle that makes delegation routes explicit.
 
@@ -102,11 +102,11 @@ The command installs the package and registers it in the profile's
 ```json
 {
   "dependencies": {
-    "dsh-subagent-routing": "github:po3nx/dsh-subagent-routing"
+    "dsh-routed-subagents": "github:po3nx/dsh-subagent-routing"
   },
   "dsh": {
     "profile": {
-      "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "dsh-subagent-routing"]
+      "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "dsh-routed-subagents"]
     }
   }
 }
@@ -121,10 +121,55 @@ dsh --profile web --dump-config | grep -A1 'tool-decide'
 
 Pin a tag or commit for a reproducible install: `github:po3nx/dsh-subagent-routing#v1.0.0`.
 
+### From the registry (npm)
+
+Install the registry spec — not a `github:` spec and not a `link:` one:
+
+```bash
+dsh plugin --profile web add dsh-routed-subagents@1.4.2
+```
+
+In the GUI, open Settings → Plugins → install and paste the same spec. The plugin manager tool takes
+it as `target`:
+
+```
+plugin_manager action=install_bundle target=dsh-routed-subagents@1.4.2
+```
+
+The manager saves the dependency as a registry range under the package's own name, which is what makes
+the bundle updatable. It asks the registry DSH is configured with, then its configured fallbacks; where
+npm's registry is slow or blocked, name a mirror for that call instead:
+
+```
+plugin_manager action=install_bundle target=dsh-routed-subagents@1.4.2 registry=https://registry.npmmirror.com
+```
+
+A registry is an `http(s)` URL: npm's own registry (`https://registry.npmjs.org`) and npmmirror
+(`https://registry.npmmirror.com`) both work, and a registry DSH does not know is asked alone rather
+than falling through to npm's.
+
+### Update
+
+A bundle installed from a registry shows **Update** in Settings → Plugins as soon as a newer version is
+published. The button installs the newest version whose `engines.dsh` accepts the running DSH and saves
+the dependency exactly (`--save-exact`), so the profile pins the version it actually runs.
+
+Only a registry install under the package's own name shows it: a `link:` checkout or a `github:` spec
+has no published version to move to. To move a `link:` checkout onto the registry copy, remove the
+bundle and install the spec above.
+
+To update by hand, use the same call with the newer exact version — after removing the installed one,
+because a live profile refuses to install a name it already has:
+
+```
+plugin_manager action=remove_bundle target=dsh-routed-subagents
+plugin_manager action=install_bundle target=dsh-routed-subagents@1.5.0
+```
+
 ### From a local checkout (development)
 
 ```bash
-dsh plugin --profile web add link:/absolute/path/to/dsh-subagent-routing
+dsh plugin --profile web add link:/absolute/path/to/dsh-routed-subagents
 ```
 
 A `link:` dependency runs the working copy directly and is registered in
@@ -181,7 +226,7 @@ typo never blocks a session.
 To inspect what the bundle would load:
 
 ```bash
-node -e "console.log(require('/path/to/dsh-subagent-routing/lib/routes.cjs').loadRoutes('file://' + require('node:os').homedir() + '/.dsh/profiles/web/'))"
+node -e "console.log(require('/path/to/dsh-routed-subagents/lib/routes.cjs').loadRoutes('file://' + require('node:os').homedir() + '/.dsh/profiles/web/'))"
 ```
 
 Changing the *shape* of the preset — the persona, the tool names, adding routes — still means
@@ -241,7 +286,7 @@ default. Check these in order.
 3. **Are the routes what you expect?** The server log prints one line per boot:
 
    ```
-   [dsh-subagent-routing] light=opencode-go/gpt-6-luna(low) deep=opencode-go/deepseek-v4.1-flash(high) decide=opencode-go/jev-1.14 > typesafe/jev-latest source=defaults
+   [dsh-routed-subagents] light=opencode-go/gpt-6-luna(low) deep=opencode-go/deepseek-v4.1-flash(high) decide=opencode-go/jev-1.14 > typesafe/jev-latest source=defaults
    ```
 
    `source=defaults` means no `subagent-routes.json` was found — that file is optional, not

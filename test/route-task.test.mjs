@@ -170,7 +170,7 @@ describe('bundle wiring', () => {
   })
 
   it('mounts route_task inside the routed preset with Jev routes, pinned targets, and the lean preset', () => {
-    assert.match(patch, /- id: tool-route-task\n\s+name: 'dsh-subagent-routing\/route-task'/)
+    assert.match(patch, /- id: tool-route-task\n\s+name: 'dsh-routed-subagents\/route-task'/)
     assert.match(patch, /routes:\n\s+light: !!js .*agentOptions\('light', baseUrl\)\n\s+deep: !!js .*agentOptions\('deep', baseUrl\)/)
     assert.match(patch, /providers: !!js .*decideProviders\(baseUrl\)/)
     assert.match(patch, /presets:\n\s+light: worker-light/)
