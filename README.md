@@ -126,14 +126,14 @@ Pin a tag or commit for a reproducible install: `github:po3nx/dsh-subagent-routi
 Install the registry spec — not a `github:` spec and not a `link:` one:
 
 ```bash
-dsh plugin --profile web add dsh-routed-subagents@1.4.2
+dsh plugin --profile web add dsh-routed-subagents@1.4.3
 ```
 
 In the GUI, open Settings → Plugins → install and paste the same spec. The plugin manager tool takes
 it as `target`:
 
 ```
-plugin_manager action=install_bundle target=dsh-routed-subagents@1.4.2
+plugin_manager action=install_bundle target=dsh-routed-subagents@1.4.3
 ```
 
 The manager saves the dependency as a registry range under the package's own name, which is what makes
@@ -141,7 +141,7 @@ the bundle updatable. It asks the registry DSH is configured with, then its conf
 npm's registry is slow or blocked, name a mirror for that call instead:
 
 ```
-plugin_manager action=install_bundle target=dsh-routed-subagents@1.4.2 registry=https://registry.npmmirror.com
+plugin_manager action=install_bundle target=dsh-routed-subagents@1.4.3 registry=https://registry.npmmirror.com
 ```
 
 A registry is an `http(s)` URL: npm's own registry (`https://registry.npmjs.org`) and npmmirror
@@ -163,7 +163,7 @@ because a live profile refuses to install a name it already has:
 
 ```
 plugin_manager action=remove_bundle target=dsh-routed-subagents
-plugin_manager action=install_bundle target=dsh-routed-subagents@1.5.0
+plugin_manager action=install_bundle target=dsh-routed-subagents@1.4.4
 ```
 
 ### From a local checkout (development)
